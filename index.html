@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>오늘의 카드 — 타로 운세</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#101A26;
+    --night-deep:#0A1119;
+    --paper:#ECE1C8;
+    --paper-shade:#DCCDAE;
+    --verm:#C4402D;
+    --cobalt:#2C5A8E;
+    --ochre:#C08A2B;
+    --verdi:#4C8878;
+    --line:rgba(236,225,200,.16);
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 700px at 50% -12%, #1B2C3E 0%, transparent 62%),
+      radial-gradient(800px 500px at 12% 100%, #16232E 0%, transparent 60%),
+      var(--night-deep);
+    color:var(--paper);
+    font-family:'IBM Plex Sans KR', system-ui, sans-serif;
+    font-weight:300;
+    min-height:100vh;
+    padding:56px 20px 96px;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(rgba(236,225,200,.14) 1px, transparent 1px);
+    background-size:22px 22px;
+    opacity:.35;
+    mask-image:radial-gradient(ellipse at 50% 30%, #000 10%, transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 30%, #000 10%, transparent 78%);
+  }
+
+  .stage{position:relative;z-index:1;max-width:940px;margin:0 auto}
+
+  /* ── 헤더 ── */
+  header{text-align:center;margin-bottom:52px}
+  .eyebrow{
+    font-family:'Cinzel',serif;font-size:12px;letter-spacing:.42em;
+    color:var(--ochre);margin:0 0 18px;text-transform:uppercase;
+  }
+  h1{
+    font-family:'Gowun Batang',serif;font-weight:400;
+    font-size:clamp(30px,6.2vw,46px);line-height:1.3;margin:0 0 14px;letter-spacing:-.01em;
+  }
+  h1 em{font-style:normal;color:var(--ochre)}
+  .sub{margin:0;font-size:14.5px;line-height:1.8;color:rgba(236,225,200,.62)}
+  .rule{
+    width:100%;max-width:520px;height:1px;margin:26px auto 0;
+    background:linear-gradient(90deg,transparent,var(--line) 18%,var(--line) 82%,transparent);
+  }
+
+  /* ── 카드 부채 ── */
+  .fan-wrap{position:relative;height:390px;perspective:1400px;margin-bottom:8px}
+  .fan{position:absolute;inset:0}
+  .card{
+    position:absolute;left:50%;top:36px;width:172px;height:274px;
+    margin-left:-86px;border:0;padding:0;background:none;cursor:pointer;
+    transform-origin:50% 158%;
+    transform:rotate(var(--r)) translateY(0);
+    transition:transform .55s cubic-bezier(.22,.9,.28,1), opacity .45s ease;
+  }
+  .card:hover,.card:focus-visible{transform:rotate(var(--r)) translateY(-18px)}
+  .card:focus-visible{outline:2px solid var(--ochre);outline-offset:8px;border-radius:8px}
+  .flipper{
+    position:relative;width:100%;height:100%;
+    transform-style:preserve-3d;
+    transition:transform .85s cubic-bezier(.5,.05,.2,1);
+  }
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;border-radius:7px;
+    box-shadow:0 22px 44px rgba(4,8,14,.62), 0 2px 0 rgba(236,225,200,.08) inset;
+  }
+
+  /* 카드 뒷면 — 목판 격자 */
+  .back{
+    background:
+      repeating-linear-gradient(45deg, transparent 0 8px, rgba(192,138,43,.16) 8px 9px),
+      repeating-linear-gradient(-45deg, transparent 0 8px, rgba(192,138,43,.16) 8px 9px),
+      linear-gradient(180deg,#22456F,#1A3352);
+    border:1px solid rgba(192,138,43,.5);
+    display:grid;place-items:center;
+  }
+  .back-medallion{width:74px;height:74px;opacity:.92}
+
+  /* 카드 앞면 — 종이 */
+  .front{
+    transform:rotateY(180deg);
+    background:linear-gradient(168deg,var(--paper),var(--paper-shade));
+    border:1px solid #B9A67F;
+    padding:11px;color:#1A2230;
+    display:flex;
+  }
+  .front-inner{
+    flex:1;border:1px solid rgba(26,34,48,.4);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:14px 10px;
+  }
+  .front-inner.reversed{transform:rotate(180deg)}
+  .numeral{font-family:'Cinzel',serif;font-size:15px;letter-spacing:.16em;color:#4A5567}
+  .glyph{width:104px;height:104px}
+  .card-name{font-family:'Gowun Batang',serif;font-size:19px;letter-spacing:.02em}
+  .card-en{font-family:'Cinzel',serif;font-size:9.5px;letter-spacing:.24em;color:#6B7484;margin-top:3px}
+
+  .revealed .flipper{transform:rotateY(180deg)}
+  .picked{transform:rotate(0deg) translateY(-14px) scale(1.04);z-index:5}
+  .picked:hover{transform:rotate(0deg) translateY(-14px) scale(1.04)}
+  .gone{opacity:0;transform:rotate(var(--r)) translateY(70px);pointer-events:none}
+
+  .hint{
+    text-align:center;font-size:13px;letter-spacing:.06em;color:rgba(236,225,200,.42);
+    transition:opacity .3s ease;
+  }
+  .hint.off{opacity:0}
+
+  /* ── 결과 ── */
+  .reading{
+    max-width:620px;margin:44px auto 0;text-align:center;
+    opacity:0;transform:translateY(18px);transition:opacity .7s ease .15s, transform .7s ease .15s;
+  }
+  .reading.show{opacity:1;transform:none}
+  .reading[hidden]{display:none}
+
+  .orient{
+    display:inline-block;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.3em;
+    padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ochre);
+  }
+  .orient.rev{color:var(--verm);border-color:rgba(196,64,45,.42)}
+  .keyword{
+    font-family:'Gowun Batang',serif;font-size:clamp(26px,5.6vw,36px);
+    margin:18px 0 0;line-height:1.35;
+  }
+  .drawn-name{margin:8px 0 24px;font-size:13.5px;letter-spacing:.14em;color:rgba(236,225,200,.5)}
+  .message{font-size:15.5px;line-height:2.05;color:rgba(236,225,200,.86);margin:0 auto;max-width:520px}
+
+  .lucky{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+    margin:38px 0 32px;background:var(--line);
+    border:1px solid var(--line);
+  }
+  .lucky div{background:var(--night-deep);padding:18px 8px}
+  .lucky dt{font-size:11px;letter-spacing:.16em;color:rgba(236,225,200,.44);margin-bottom:9px}
+  .lucky dd{margin:0;font-family:'Gowun Batang',serif;font-size:17px}
+  .swatch{
+    display:inline-block;width:9px;height:9px;border-radius:50%;
+    margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1px rgba(236,225,200,.25);
+  }
+
+  .again{
+    font-family:'IBM Plex Sans KR',sans-serif;font-size:13.5px;letter-spacing:.1em;
+    background:none;color:var(--paper);border:1px solid var(--line);
+    padding:14px 34px;border-radius:999px;cursor:pointer;
+    transition:background .25s ease,border-color .25s ease;
+  }
+  .again:hover{background:rgba(236,225,200,.07);border-color:rgba(236,225,200,.34)}
+  .again:focus-visible{outline:2px solid var(--ochre);outline-offset:4px}
+
+  footer{text-align:center;margin-top:64px;font-size:11.5px;letter-spacing:.1em;color:rgba(236,225,200,.28)}
+
+  @media (max-width:640px){
+    body{padding:38px 16px 72px}
+    .fan-wrap{height:318px}
+    .card{width:132px;height:210px;margin-left:-66px;top:28px}
+    .glyph{width:80px;height:80px}
+    .card-name{font-size:16px}
+    .front-inner{padding:10px 8px}
+    .lucky{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card,.flipper,.reading{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <p class="eyebrow">Arcana</p>
+    <h1>오늘, 당신 앞에 놓인 <em>한 장</em></h1>
+    <p class="sub">마음이 가는 카드를 고르세요.<br>놓인 방향에 따라 메시지가 달라집니다.</p>
+    <div class="rule"></div>
+  </header>
+
+  <div class="fan-wrap"><div class="fan" id="fan"></div></div>
+  <p class="hint" id="hint">카드를 한 장 고르세요</p>
+
+  <section class="reading" id="reading" hidden>
+    <span class="orient" id="orient">UPRIGHT</span>
+    <h2 class="keyword" id="keyword"></h2>
+    <p class="drawn-name" id="drawnName"></p>
+    <p class="message" id="message"></p>
+    <dl class="lucky">
+      <div><dt>행운의 색</dt><dd id="lColor"></dd></div>
+      <div><dt>행운의 숫자</dt><dd id="lNum"></dd></div>
+      <div><dt>좋은 시간</dt><dd id="lTime"></dd></div>
+    </dl>
+    <button class="again" id="again">카드 다시 섞기</button>
+  </section>
+
+  <footer>재미로 보는 하루의 안내입니다</footer>
+</div>
+
+<script>
+const S = 'stroke="#2C5A8E" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const R = 'fill="#C4402D"';
+const O = 'fill="#C08A2B"';
+const V = 'stroke="#4C8878" stroke-width="2.4" fill="none" stroke-linecap="round"';
+
+const DECK = [
+{ro:"0",name:"바보",en:"The Fool",glyph:`<circle cx="72" cy="28" r="11" ${O}/><path d="M22 84 L70 40" ${S}/><path d="M64 34 q10-12 20-2 q-10 10-20 2Z" ${R}/><path d="M18 88 h64" ${S}/>`,
+ up:{k:"두려움 없이 첫 발", m:"계산이 덜 끝났어도 괜찮은 날입니다. 오늘은 완벽한 준비보다 시작한 사실 자체가 더 멀리 데려다줍니다."},
+ rev:{k:"조금 더 살펴볼 것", m:"충동이 용기처럼 보이는 날입니다. 결정 전에 한 번만 더 확인하면 잃을 뻔한 것을 지킬 수 있습니다."},
+ lucky:{color:"연노랑",hex:"#E8D48A",num:0,time:"오전 7–9시"}},
+
+{ro:"I",name:"마법사",en:"The Magician",glyph:`<path d="M28 56 a10 10 0 1 1 20 0 a10 10 0 1 1-20 0" ${S}/><path d="M52 56 a10 10 0 1 1 20 0 a10 10 0 1 1-20 0" ${S}/><path d="M50 20 v18" ${S}/><circle cx="50" cy="16" r="5" ${R}/><path d="M26 82 h48" ${O}/>`,
+ up:{k:"재료는 이미 손안에", m:"새로 구할 것보다 이미 가진 것을 조합할 때 결과가 나옵니다. 말로 꺼낸 계획이 오늘 실제로 굴러갑니다."},
+ rev:{k:"과장은 잠시 접기", m:"보여주기가 앞서면 알맹이가 흔들립니다. 오늘은 하나만 확실히 끝내는 쪽이 신뢰를 남깁니다."},
+ lucky:{color:"주홍",hex:"#C4402D",num:1,time:"오전 10–12시"}},
+
+{ro:"II",name:"여사제",en:"The High Priestess",glyph:`<path d="M30 22 v66 M70 22 v66" ${S}/><path d="M62 50 a16 16 0 1 1-16-16 a13 13 0 0 0 16 16Z" ${O}/><path d="M24 88 h52" ${S}/>`,
+ up:{k:"말보다 감이 정확함", m:"설명이 안 되는 직감이 오늘은 맞습니다. 서둘러 답하지 말고 하루쯤 묵혀두면 답이 스스로 올라옵니다."},
+ rev:{k:"내 목소리가 묻힘", m:"주변 의견이 너무 많이 들어온 상태입니다. 혼자 있는 시간을 확보해야 판단이 제자리를 찾습니다."},
+ lucky:{color:"군청",hex:"#2C5A8E",num:2,time:"밤 9–11시"}},
+
+{ro:"III",name:"여황제",en:"The Empress",glyph:`<path d="M28 62 q22-34 44 0" ${S}/><circle cx="50" cy="34" r="7" ${R}/><path d="M34 66 h32 v18 h-32Z" ${S}/><path d="M42 74 h16" ${O}/>`,
+ up:{k:"돌본 만큼 자라남", m:"공들여온 일이 눈에 보이는 형태로 돌아옵니다. 사람이든 일이든 넉넉하게 대하면 그대로 되돌아오는 날입니다."},
+ rev:{k:"나부터 챙길 차례", m:"남을 챙기느라 정작 자신이 비어 있습니다. 오늘은 잘 먹고 잘 쉬는 것이 가장 생산적인 선택입니다."},
+ lucky:{color:"풀색",hex:"#4C8878",num:3,time:"오후 2–4시"}},
+
+{ro:"IV",name:"황제",en:"The Emperor",glyph:`<path d="M32 84 v-36 h36 v36Z" ${S}/><path d="M32 48 l18-20 l18 20" ${S}/><path d="M40 34 a8 8 0 1 0-8 8" ${R}/><path d="M60 34 a8 8 0 1 1 8 8" ${R}/>`,
+ up:{k:"구조를 잡는 하루", m:"규칙과 순서를 정해두면 일이 훨씬 빨라집니다. 오늘 세운 기준이 앞으로 오래 쓰입니다."},
+ rev:{k:"고집이 발목을 잡음", m:"내 방식이 유일한 방식은 아닙니다. 한 칸 물러서서 들으면 막힌 곳이 뚫립니다."},
+ lucky:{color:"진회색",hex:"#5A6472",num:4,time:"오전 8–10시"}},
+
+{ro:"V",name:"교황",en:"The Hierophant",glyph:`<path d="M50 18 v66 M34 34 h32 M38 52 h24" ${S}/><circle cx="32" cy="76" r="7" ${O}/><circle cx="68" cy="76" r="7" ${O}/><path d="M32 76 h36" ${S}/>`,
+ up:{k:"먼저 걸어본 사람에게", m:"혼자 풀지 말고 경험자에게 물어보세요. 이미 정리된 방법이 시간을 크게 아껴줍니다."},
+ rev:{k:"관습을 의심할 것", m:"늘 그래왔다는 이유만 남은 규칙이 보입니다. 오늘은 내 기준으로 다시 정해도 되는 날입니다."},
+ lucky:{color:"베이지",hex:"#D6C4A0",num:5,time:"오후 12–2시"}},
+
+{ro:"VI",name:"연인",en:"The Lovers",glyph:`<circle cx="38" cy="60" r="20" ${S}/><circle cx="62" cy="60" r="20" ${S}/><circle cx="50" cy="22" r="9" ${O}/>`,
+ up:{k:"마음이 맞는 방향", m:"머리로 재던 문제의 답이 감정 쪽에 있습니다. 솔직하게 표현하면 관계가 한 단계 가까워집니다."},
+ rev:{k:"애매함을 끝낼 때", m:"양쪽 다 붙잡으면 둘 다 흐려집니다. 오늘은 하나를 고르는 편이 마음이 편해집니다."},
+ lucky:{color:"장밋빛",hex:"#C97A82",num:6,time:"저녁 6–8시"}},
+
+{ro:"VII",name:"전차",en:"The Chariot",glyph:`<circle cx="50" cy="66" r="18" ${S}/><path d="M50 48 v36 M32 66 h36" ${S}/><path d="M28 34 h44 l-8-14 h-28Z" ${R}/>`,
+ up:{k:"밀어붙이면 통함", m:"흔들리던 일이 오늘의 추진력으로 정리됩니다. 방향을 정했다면 속도를 늦추지 마세요."},
+ rev:{k:"방향부터 다시", m:"열심히 달리는데 목적지가 흐릿합니다. 잠시 멈추는 것이 오히려 빠른 길입니다."},
+ lucky:{color:"은색",hex:"#B9C0C8",num:7,time:"오전 6–8시"}},
+
+{ro:"VIII",name:"힘",en:"Strength",glyph:`<circle cx="50" cy="62" r="20" ${S}/><path d="M32 30 a9 9 0 1 1 18 0 a9 9 0 1 0 18 0" ${O}/><path d="M42 58 q8 10 16 0" ${R}/>`,
+ up:{k:"부드러움이 더 셈", m:"힘으로 누르는 대신 참고 기다리면 상황이 손에 들어옵니다. 오늘의 인내는 약함이 아니라 실력입니다."},
+ rev:{k:"에너지가 바닥", m:"의지로 버티는 데 한계가 왔습니다. 무리하게 끌고 가기보다 회복에 시간을 쓰세요."},
+ lucky:{color:"황토",hex:"#C08A2B",num:8,time:"오후 3–5시"}},
+
+{ro:"IX",name:"은둔자",en:"The Hermit",glyph:`<path d="M38 30 h24 v10 l-6 34 h-12 l-6-34Z" ${S}/><path d="M50 44 l4 8 h-8Z" ${O}/><path d="M74 22 v62" ${S}/>`,
+ up:{k:"혼자 있는 시간이 답", m:"조용히 생각을 정리하면 흐릿하던 문제가 선명해집니다. 오늘은 약속을 줄여도 아깝지 않습니다."},
+ rev:{k:"너무 오래 잠겼음", m:"혼자 고민한 시간이 충분히 길었습니다. 이제 한 사람에게라도 꺼내놓으면 가벼워집니다."},
+ lucky:{color:"짙은 남색",hex:"#28405C",num:9,time:"새벽 5–7시"}},
+
+{ro:"X",name:"운명의 수레바퀴",en:"Wheel of Fortune",glyph:`<circle cx="50" cy="52" r="26" ${S}/><circle cx="50" cy="52" r="11" ${O}/><path d="M50 26 v52 M24 52 h52 M32 34 l36 36 M68 34 l-36 36" ${S}/>`,
+ up:{k:"흐름이 바뀌는 날", m:"예상 못 한 소식이 판을 뒤집습니다. 붙잡기보다 흐름에 올라타면 이득이 큽니다."},
+ rev:{k:"같은 자리 반복", m:"비슷한 상황이 또 돌아왔다면 방식이 그대로였기 때문입니다. 한 가지만 바꿔보세요."},
+ lucky:{color:"금색",hex:"#D4A63C",num:10,time:"오후 4–6시"}},
+
+{ro:"XI",name:"정의",en:"Justice",glyph:`<path d="M50 18 v66 M26 34 h48" ${S}/><path d="M18 34 l-8 18 h16Z" ${O}/><path d="M82 34 l8 18 h-16Z" ${O}/><path d="M34 84 h32" ${S}/>`,
+ up:{k:"공정한 결과", m:"그동안의 행동이 정확하게 계산되어 돌아옵니다. 애매하게 넘긴 일이 있다면 오늘 정리하세요."},
+ rev:{k:"기준이 흔들림", m:"한쪽 말만 듣고 판단하기 쉬운 날입니다. 결론을 내리기 전에 반대편 사정을 확인하세요."},
+ lucky:{color:"흰색",hex:"#EFEAE0",num:11,time:"오전 11–1시"}},
+
+{ro:"XII",name:"매달린 사람",en:"The Hanged Man",glyph:`<path d="M24 24 h52 M62 24 v16" ${S}/><circle cx="62" cy="50" r="10" ${S}/><path d="M62 60 v14 l-12 12 M62 74 l10 12" ${R}/>`,
+ up:{k:"멈춤도 진행임", m:"지금의 정체는 낭비가 아니라 각도를 바꾸는 시간입니다. 반대로 보면 답이 나오는 문제가 있습니다."},
+ rev:{k:"버티기만 하는 중", m:"참는 것 말고는 하는 게 없다면 상황이 스스로 좋아지지 않습니다. 작게라도 움직이세요."},
+ lucky:{color:"청록",hex:"#3E7F84",num:12,time:"밤 10–12시"}},
+
+{ro:"XIII",name:"죽음",en:"Death",glyph:`<path d="M22 76 q28-46 60-44" ${S}/><path d="M82 32 q-16 6-20 18" ${S}/><path d="M22 76 l-6 10" ${S}/><circle cx="38" cy="44" r="7" ${R}/><circle cx="56" cy="66" r="5" ${O}/>`,
+ up:{k:"끝나야 시작됨", m:"놓지 못하던 것을 정리하면 자리가 생깁니다. 오늘의 마무리는 손해가 아니라 교체입니다."},
+ rev:{k:"미련이 길어짐", m:"이미 끝난 일을 붙잡고 있는 중입니다. 인정하는 순간부터 다음이 보입니다."},
+ lucky:{color:"검정",hex:"#1C232E",num:13,time:"저녁 7–9시"}},
+
+{ro:"XIV",name:"절제",en:"Temperance",glyph:`<path d="M24 34 h20 v18 a10 10 0 0 1-20 0Z" ${S}/><path d="M56 52 h20 v18 a10 10 0 0 1-20 0Z" ${S}/><path d="M44 46 q14 6 12 18" ${V}/><circle cx="50" cy="20" r="6" ${O}/>`,
+ up:{k:"딱 알맞은 만큼", m:"과하지도 부족하지도 않게 조절하면 오늘 일이 매끄럽게 흘러갑니다. 극단적인 선택은 피하세요."},
+ rev:{k:"균형이 무너짐", m:"한쪽에 시간과 마음이 몰려 있습니다. 일정표를 다시 나눠야 탈이 나지 않습니다."},
+ lucky:{color:"하늘색",hex:"#7FA8C9",num:14,time:"오후 1–3시"}},
+
+{ro:"XV",name:"악마",en:"The Devil",glyph:`<path d="M30 44 q-8-18 6-24 M70 44 q8-18-6-24" ${S}/><circle cx="50" cy="54" r="22" ${S}/><path d="M50 40 l14 42 l-36-26 h44 l-36 26Z" ${R}/>`,
+ up:{k:"익숙한 유혹 주의", m:"편해서 반복하는 습관이 오늘 발목을 잡습니다. 무엇에 묶여 있는지 이름을 붙이면 힘이 빠집니다."},
+ rev:{k:"사슬이 풀림", m:"오래 끌던 것을 끊어낼 힘이 생기는 날입니다. 한 번만 거절하면 그다음은 쉬워집니다."},
+ lucky:{color:"자주",hex:"#7B3B57",num:15,time:"밤 11–1시"}},
+
+{ro:"XVI",name:"탑",en:"The Tower",glyph:`<path d="M34 84 v-46 h32 v46Z" ${S}/><path d="M30 38 h40 l-20-16Z" ${S}/><path d="M54 44 l-12 18 h12 l-8 18" ${R}/>`,
+ up:{k:"갑작스러운 흔들림", m:"예상 밖의 소식이 계획을 바꿉니다. 무너지는 건 대개 이미 금이 가 있던 것이니 붙잡지 마세요."},
+ rev:{k:"위기를 비켜감", m:"터질 뻔한 일이 조용히 지나갑니다. 지금 점검해두면 다시 오지 않습니다."},
+ lucky:{color:"회청",hex:"#6D7F92",num:16,time:"오후 5–7시"}},
+
+{ro:"XVII",name:"별",en:"The Star",glyph:`<path d="M50 14 l7 25 l25 7 l-25 7 l-7 25 l-7-25 l-25-7 l25-7Z" ${O}/><circle cx="24" cy="26" r="3.5" ${R}/><circle cx="78" cy="30" r="3" ${R}/><path d="M22 82 q14-8 28 0 q14 8 28 0" ${V}/>`,
+ up:{k:"다시 믿어도 됨", m:"지친 마음에 숨통이 트이는 소식이 옵니다. 조용히 바라던 것을 오늘 다시 꺼내도 좋습니다."},
+ rev:{k:"기대가 흐려짐", m:"결과가 늦어져 마음이 식은 상태입니다. 목표를 작게 줄이면 다시 앞이 보입니다."},
+ lucky:{color:"연하늘",hex:"#A8C6DE",num:17,time:"새벽 4–6시"}},
+
+{ro:"XVIII",name:"달",en:"The Moon",glyph:`<path d="M62 20 a24 24 0 1 0 0 44 a19 19 0 0 1 0-44Z" ${O}/><path d="M22 88 v-22 l8-10 l8 10 v22" ${S}/><path d="M62 88 v-22 l8-10 l8 10 v22" ${S}/><path d="M46 88 v-26" ${V}/>`,
+ up:{k:"보이는 게 전부 아님", m:"정보가 반쯤 가려져 있습니다. 오늘 들은 말은 하루 지나 다시 확인하는 게 안전합니다."},
+ rev:{k:"안개가 걷힘", m:"막연하던 불안의 정체가 드러납니다. 알고 나면 생각보다 작은 문제입니다."},
+ lucky:{color:"은회색",hex:"#9AA3B0",num:18,time:"밤 8–10시"}},
+
+{ro:"XIX",name:"태양",en:"The Sun",glyph:`<circle cx="50" cy="50" r="19" ${O}/><path d="M50 14 v10 M50 76 v10 M14 50 h10 M76 50 h10 M24 24 l7 7 M69 69 l7 7 M76 24 l-7 7 M31 69 l-7 7" ${S}/>`,
+ up:{k:"숨김없이 잘 풀림", m:"애쓰던 일이 눈에 보이게 좋아집니다. 자랑해도 되는 날이니 성과를 감추지 마세요."},
+ rev:{k:"기쁨이 잠시 미뤄짐", m:"좋은 소식이 조금 늦게 도착합니다. 조급해하지 않으면 결국 같은 결과가 옵니다."},
+ lucky:{color:"노랑",hex:"#E5B93F",num:19,time:"정오 12–2시"}},
+
+{ro:"XX",name:"심판",en:"Judgement",glyph:`<path d="M20 46 l40-16 v34 l-40-16Z" ${O}/><path d="M60 40 h20 M60 50 h16" ${S}/><path d="M30 74 h40" ${S}/><path d="M40 84 h20" ${S}/>`,
+ up:{k:"다시 부름을 받음", m:"접어뒀던 일이나 사람에게서 연락이 옵니다. 지난 경험을 인정하고 나면 방향이 정해집니다."},
+ rev:{k:"결정을 미루는 중", m:"답을 알면서 미루고 있습니다. 오늘 안에 대답하면 마음이 훨씬 가벼워집니다."},
+ lucky:{color:"상아",hex:"#E3DAC6",num:20,time:"오전 9–11시"}},
+
+{ro:"XXI",name:"세계",en:"The World",glyph:`<ellipse cx="50" cy="52" rx="26" ry="34" ${V}/><circle cx="50" cy="52" r="13" ${O}/><circle cx="50" cy="14" r="4" ${R}/><circle cx="50" cy="90" r="4" ${R}/><circle cx="20" cy="52" r="4" ${R}/><circle cx="80" cy="52" r="4" ${R}/>`,
+ up:{k:"한 바퀴를 완성함", m:"오래 끌던 일이 마침표를 찍습니다. 끝맺음을 확실히 해두면 다음 기회가 바로 이어집니다."},
+ rev:{k:"마지막 한 걸음", m:"거의 다 왔는데 마무리가 남아 있습니다. 오늘 남은 10%를 처리하세요."},
+ lucky:{color:"에메랄드",hex:"#3F8F73",num:21,time:"오후 6–8시"}}
+];
+
+const MEDALLION = `<svg class="back-medallion" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="50" cy="50" r="34" fill="none" stroke="#C08A2B" stroke-width="1.6"/>
+  <circle cx="50" cy="50" r="27" fill="none" stroke="#C08A2B" stroke-width="0.8" opacity=".7"/>
+  <path d="M50 20 l6 24 l24 6 l-24 6 l-6 24 l-6-24 l-24-6 l24-6Z" fill="#C08A2B" opacity=".9"/>
+</svg>`;
+
+const ANGLES = [-30,-20,-10,0,10,20,30];
+const fan = document.getElementById('fan');
+const hint = document.getElementById('hint');
+const reading = document.getElementById('reading');
+const again = document.getElementById('again');
+let locked = false;
+
+function buildFan(){
+  fan.innerHTML = '';
+  locked = false;
+  ANGLES.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'card';
+    btn.style.setProperty('--r', a+'deg');
+    btn.style.zIndex = i;
+    btn.setAttribute('aria-label', (i+1)+'번째 카드 뽑기');
+    btn.innerHTML = `<div class="flipper">
+        <div class="face back">${MEDALLION}</div>
+        <div class="face front"><div class="front-inner"></div></div>
+      </div>`;
+    btn.addEventListener('click', ()=>draw(btn));
+    fan.appendChild(btn);
+  });
+}
+
+function draw(el){
+  if(locked) return;
+  locked = true;
+
+  const card = DECK[Math.floor(Math.random()*DECK.length)];
+  const reversed = Math.random() < 0.5;
+  const side = reversed ? card.rev : card.up;
+
+  const inner = el.querySelector('.front-inner');
+  inner.className = 'front-inner' + (reversed ? ' reversed' : '');
+  inner.innerHTML = `<span class="numeral">${card.ro}</span>
+    <svg class="glyph" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${card.glyph}</svg>
+    <span><span class="card-name">${card.name}</span><br><span class="card-en">${card.en}</span></span>`;
+
+  hint.classList.add('off');
+  el.classList.add('picked');
+  [...fan.children].forEach(c=>{ if(c!==el) c.classList.add('gone'); });
+
+  setTimeout(()=>el.classList.add('revealed'), 380);
+
+  setTimeout(()=>{
+    document.getElementById('orient').textContent = reversed ? 'REVERSED · 역방향' : 'UPRIGHT · 정방향';
+    document.getElementById('orient').className = 'orient' + (reversed ? ' rev' : '');
+    document.getElementById('keyword').textContent = side.k;
+    document.getElementById('drawnName').textContent = `${card.ro} · ${card.name} — ${card.en}`;
+    document.getElementById('message').textContent = side.m;
+    document.getElementById('lColor').innerHTML = `<span class="swatch" style="background:${card.lucky.hex}"></span>${card.lucky.color}`;
+    document.getElementById('lNum').textContent = card.lucky.num;
+    document.getElementById('lTime').textContent = card.lucky.time;
+    reading.hidden = false;
+    requestAnimationFrame(()=>reading.classList.add('show'));
+    reading.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }, 1050);
+}
+
+again.addEventListener('click', ()=>{
+  reading.classList.remove('show');
+  setTimeout(()=>{
+    reading.hidden = true;
+    hint.classList.remove('off');
+    buildFan();
+  }, 420);
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+buildFan();
+</script>
+</body>
+</html>
